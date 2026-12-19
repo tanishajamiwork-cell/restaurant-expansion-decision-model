@@ -100,25 +100,3 @@ monte_carlo:
   ramp_months_multiplier:   [0.80, 1.00, 1.60]
   commission_multiplier:    [0.90, 1.00, 1.15]
   menu_effect_multiplier:   [0.40, 1.00, 1.20]   # how much of the menu-engineering gain is realised
-
-# ---------- Decision scorecard ----------
-# Quantitative criteria are scored from model outputs. The two qualitative ones
-# are judgement calls (1 = poor, 5 = strong); the reasons are written next to each.
-scorecard:
-  weights:
-    expected_npv: 0.30
-    downside_risk: 0.20        # probability NPV < 0
-    capital_required: 0.15
-    payback: 0.15
-    strategic_growth: 0.10
-    execution_simplicity: 0.10
-  qualitative:
-    A_second_dine_in:
-      strategic_growth: 5        # builds the brand physically; proves the format can be replicated
-      execution_simplicity: 2    # new site, new team, management attention split across two outlets
-    B_cloud_kitchen:
-      strategic_growth: 3        # tests a new area cheaply, but depends on aggregator algorithms
-      execution_simplicity: 4    # small team, same menu; no front-of-house
-    C_optimise_outlet1:
-      strategic_growth: 2        # makes the core stronger but does not grow the footprint
-      execution_simplicity: 5    # no new site; changes within the existing team

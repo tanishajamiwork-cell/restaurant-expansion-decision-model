@@ -13,7 +13,6 @@ import generate_data  # noqa: E402
 import menu_engineering  # noqa: E402
 import options_model  # noqa: E402
 import risk  # noqa: E402
-import scorecard  # noqa: E402
 import unit_economics  # noqa: E402
 
 
@@ -30,7 +29,6 @@ def main():
     summary.to_csv(config.TABLES / "base_case_option_metrics.csv")
 
     sims, mc_summary, tor, wtbt = risk.main(cfg, base)
-    sc = scorecard.build(cfg, results, mc_summary)
 
     charts.menu_matrix(classified)
     charts.monthly_revenue(sales)
@@ -39,7 +37,6 @@ def main():
     charts.cumulative_cash(results, labels)
     charts.npv_distributions(sims, mc_summary, labels)
     charts.tornado_chart(tor, labels)
-    charts.scorecard_chart(sc, cfg)
 
     # ---- console summary ----
     L = 1e5
@@ -57,8 +54,6 @@ def main():
               f"P95 ₹{s['p95_npv']/L:7.1f}L  P(NPV<0) {s['prob_npv_negative']:.0%}")
     print("\nWhat has to be true (NPV = 0):")
     print(wtbt.round(1).to_string(index=False))
-    print("\nScorecard:")
-    print(sc["weighted_total"].round(2).to_string())
 
 
 if __name__ == "__main__":

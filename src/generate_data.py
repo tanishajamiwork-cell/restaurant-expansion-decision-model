@@ -1,17 +1,6 @@
-"""Generates 12 months of SIMULATED item-level sales for Outlet 1.
+"""Generates a year of simulated item-level sales for the restaurant.
 
-Why simulated? Real restaurant POS data is confidential. Instead, the data is
-built to match published Indian casual-dining benchmarks (food cost ~28-35% of
-revenue, delivery ~35-40% of sales) so the analysis techniques are realistic,
-while no real business's figures are disclosed.
-
-What is simulated:
-  * a 28-item Hyderabadi casual-dining menu with prices and recipe food costs
-  * daily quantities per item, split into dine-in and delivery channels
-  * weekly patterns (busier Fri-Sun), seasonality (festive Oct-Dec,
-    softer monsoon months) and random day-to-day noise
-
-Output: data/menu.csv and data/daily_item_sales.csv
+Costs and channel mix are set to roughly match typical Indian casual-dining numbers.
 """
 import numpy as np
 import pandas as pd

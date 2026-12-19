@@ -1,19 +1,7 @@
-"""Monthly cash-flow model for the three strategic options, and investment metrics.
+"""Monthly incremental cash flows for the three options, plus NPV / IRR / payback.
 
-Each option is valued on its INCREMENTAL cash flows: the cash the business
-gains (or loses) because of the decision, compared with doing nothing. That is
-why cannibalisation (Outlet 1 orders that move to the new site) is subtracted.
-
-Timeline: month 0 = investment; months 1-60 = operations; month 60 also
-returns the security deposit and the equipment's salvage value.
-
-Simplifications (stated so they can be challenged):
-  * Tax losses in the early months are used against Outlet 1's profits, so a
-    loss creates a tax saving in the same month.
-  * Working capital is ignored: restaurants are paid on the day but pay
-    suppliers on credit, so working capital is small or even negative.
-  * Prices and costs are in today's rupees (no inflation), so the discount
-    rate is applied to real cash flows.
+Simplifications: early losses offset existing profits for tax, no working
+capital, no inflation.
 """
 import numpy as np
 from scipy.optimize import brentq

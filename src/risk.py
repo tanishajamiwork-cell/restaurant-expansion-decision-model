@@ -1,21 +1,4 @@
-"""Risk analysis: Monte Carlo simulation, tornado sensitivity and break-even ("what has to be true").
-
-Monte Carlo
------------
-A single NPV hides risk. We redraw the uncertain inputs 10,000 times from
-triangular distributions (low / most likely / high, set in assumptions.yaml)
-and re-value every option each time. The SAME random draws are used for all
-three options ("common random numbers"), so differences between options come
-from the options themselves, not from luck in the sampling.
-
-Outputs per option: mean NPV, 5th/50th/95th percentile NPV, probability NPV < 0,
-and conditional value-at-risk (the average NPV in the worst 5% of outcomes).
-
-Tornado
--------
-Moves one input at a time to its low and high value, holding the rest at base,
-to show which assumptions drive the answer, i.e. where management should spend
-effort validating before committing money.
+"""Monte Carlo, tornado sensitivity and break-even values for each option.
 """
 import numpy as np
 import pandas as pd

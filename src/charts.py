@@ -1,7 +1,4 @@
-"""All charts for the README and strategy memo (static PNGs, light background).
-
-Colour is used for identity only, in a fixed order: Option A = blue,
-Option B = orange, Option C = aqua, everywhere.
+"""Charts used in the README.
 """
 import matplotlib
 
@@ -205,18 +202,3 @@ def tornado_chart(tor: pd.DataFrame, labels: dict):
     fig.suptitle("Tornado: which assumptions move NPV the most", x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
     _save(fig, "07_tornado_sensitivity.png")
-
-
-def scorecard_chart(sc: pd.DataFrame, cfg: dict):
-    keys = list(cfg["options"])
-    fig, ax = plt.subplots(figsize=(9, 3))
-    y = np.arange(len(sc))
-    ax.barh(y, sc["weighted_total"], color=[OPT_COLOR[k] for k in keys], height=0.55, edgecolor="white", lw=2)
-    for i, v in enumerate(sc["weighted_total"]):
-        ax.text(v + 0.05, i, f"{v:.2f}", va="center", fontweight="bold")
-    ax.set_yticks(y, sc.index)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 5.5)
-    ax.set_xlabel("Weighted score (1 = worst, 5 = best)")
-    ax.set_title("Decision scorecard: financial and strategic criteria combined", loc="left")
-    _save(fig, "08_decision_scorecard.png")

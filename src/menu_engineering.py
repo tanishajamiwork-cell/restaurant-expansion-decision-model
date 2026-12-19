@@ -1,22 +1,8 @@
-"""Menu engineering (Kasavana & Smith, 1982) and the impact of acting on it.
+"""Menu engineering (Kasavana & Smith).
 
-The idea: every menu item is judged on two things.
-  1. Popularity: its share of units sold within its category (its "menu mix").
-  2. Profitability: its contribution margin (CM) = price - food cost per unit.
-
-Thresholds (the standard Kasavana-Smith rules):
-  * Popular if menu-mix share >= 70% of an equal share (0.7 / number of items in the category).
-    The 70% rule avoids labelling items "unpopular" just for being slightly below average.
-  * Profitable if CM >= the category's volume-weighted average CM.
-
-That gives four quadrants, each with a management action:
-  Star       popular, high CM   -> keep, protect quality, feature prominently
-  Plowhorse  popular, low CM    -> raise price carefully or cut portion/recipe cost
-  Puzzle     unpopular, high CM -> reposition: better menu placement, staff recommendation
-  Dog        unpopular, low CM  -> remove or rework
-
-Items are compared WITHIN their category: comparing a naan's margin with a
-biryani's would label every bread a "dog", which is meaningless.
+Each dish is compared within its category on popularity (share of units sold,
+threshold = 70% of an equal share) and contribution margin (threshold = weighted
+average CM). Stars / Plowhorses / Puzzles / Dogs.
 """
 import numpy as np
 import pandas as pd
@@ -51,15 +37,7 @@ def classify(menu: pd.DataFrame, sales: pd.DataFrame) -> pd.DataFrame:
 
 
 def action_impact(classified: pd.DataFrame, sales: pd.DataFrame, actions: dict) -> dict:
-    """Estimate the annual change in revenue and food cost if management acts on the matrix.
-
-    Rules applied (parameters in assumptions.yaml -> menu_actions):
-      Plowhorses: price +p%. Volume changes by elasticity * p% (e.g. -0.9 * 7% = -6.3%).
-      Puzzles:    volume +u% from better placement and staff recommendations.
-      Dogs:       removed. A share of their demand moves to the category's Stars
-                  (guests still order something); the rest is lost.
-    Calculated separately for dine-in and delivery so channel costs can be applied later.
-    """
+    """Estimate the annual change in revenue and food cost if management acts on the matrix."""
     p = actions["plowhorse_price_increase"]
     e = actions["price_elasticity"]
     u = actions["puzzle_promotion_volume_uplift"]

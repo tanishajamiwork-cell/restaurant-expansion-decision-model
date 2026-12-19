@@ -1,13 +1,4 @@
-"""Outlet 1 unit economics: annual P&L, per-cover / per-order economics and break-even.
-
-Key ideas
----------
-* Contribution margin per cover/order = what each guest or order leaves after the
-  costs that move with volume (food, aggregator commission, packaging, discounts,
-  utilities and marketing taken as % of revenue).
-* Fixed costs (rent, staff, other overheads) must be covered by those contributions.
-* Break-even volume = fixed costs / contribution per unit. Comparing it with actual
-  volume gives the "margin of safety": how far sales can fall before the outlet loses money.
+"""P&L, contribution per guest/order and break-even for the existing outlet.
 """
 import pandas as pd
 
