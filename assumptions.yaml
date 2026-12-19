@@ -1,0 +1,124 @@
+# ---------------------------------------------------------------------------
+# Restaurant Expansion Decision Model: all assumptions in one place.
+#
+# Every number the model uses lives in this file, so a reviewer can challenge
+# an input and re-run the whole analysis with `python run_all.py`.
+#
+# The restaurant ("Outlet 1") is a SIMULATED 60-seat casual-dining restaurant
+# in Hyderabad. Cost ratios are calibrated to published Indian restaurant
+# benchmarks (food cost 28-35%, staff 20-30%, rent 8-15%, aggregator commission 18-30%).
+# Currency: INR. Amounts in rupees unless the key says _lakh (1 lakh = 100,000).
+# ---------------------------------------------------------------------------
+
+seed: 42
+
+# ---------- Outlet 1 (existing business) ----------
+outlet1:
+  seats: 60
+  dine_in_covers_per_day: 175        # guests per day (approx. 1.5 table turns at lunch + dinner)
+  delivery_orders_per_day: 95        # via Zomato / Swiggy
+  weekend_uplift: 0.35               # Fri-Sun demand vs weekday
+  rent_per_month: 420000             # ~2,400 sq ft in a commercial area (~9% of revenue; benchmark 8-15%)
+  staff_cost_per_month: 950000       # ~24 staff incl. kitchen, service, manager (~21% of revenue; benchmark 20-30%)
+  utilities_pct_revenue: 0.04        # benchmark 3-5%
+  marketing_pct_revenue: 0.025       # benchmark 2-5%
+  other_opex_per_month: 120000       # repairs, POS/software, licences, cleaning
+  aggregator_commission: 0.25        # on delivery revenue; benchmark 18-30%
+  packaging_pct_delivery: 0.04
+  delivery_discount_pct: 0.06        # restaurant-funded aggregator discounts
+
+# ---------- Finance ----------
+finance:
+  horizon_years: 5                   # matches a typical 5-year commercial lease
+  tax_rate: 0.2517                   # Indian corporate tax, Sec 115BAA (22% + surcharge + cess)
+  # Discount rate built up with CAPM plus a small-business premium:
+  risk_free: 0.065                   # India 10-year G-sec, approx.
+  beta: 1.20                         # consumer services / restaurants, unlevered, approx.
+  equity_risk_premium: 0.07          # India ERP, approx.
+  size_illiquidity_premium: 0.035    # private, single-location business
+  depreciation_years: 5              # straight-line on fit-out and equipment
+  salvage_pct_capex: 0.10            # resale value of equipment at end of lease
+
+# ---------- Strategic options ----------
+options:
+
+  A_second_dine_in:
+    label: "A. Second dine-in outlet"
+    capex: 11500000                  # fit-out ~2,400 sq ft, kitchen equipment, furniture, licences
+    security_deposit: 2400000        # 6 months' rent, refundable at end of lease
+    pre_opening_cost: 900000         # hiring, training, launch marketing
+    rent_per_month: 400000
+    staff_cost_per_month: 880000
+    other_opex_per_month: 110000
+    steady_state_covers_per_day: 160 # a new location rarely matches the established one
+    steady_state_delivery_per_day: 75
+    ramp_months: 9                   # months to reach steady-state demand
+    ramp_start_pct: 0.45             # month-1 demand as % of steady state
+    cannibalisation_outlet1_delivery: 0.08   # share of Outlet 1 delivery orders lost (overlapping radius)
+    marketing_pct_revenue: 0.035
+
+  B_cloud_kitchen:
+    label: "B. Delivery-only cloud kitchen"
+    capex: 3200000                   # ~600 sq ft kitchen, equipment, no dining area
+    security_deposit: 600000
+    pre_opening_cost: 350000
+    rent_per_month: 100000
+    staff_cost_per_month: 260000
+    other_opex_per_month: 50000
+    steady_state_delivery_per_day: 150
+    delivery_aov_discount: 0.05      # delivery-only brands price slightly lower to rank on apps
+    ramp_months: 6
+    ramp_start_pct: 0.40
+    cannibalisation_outlet1_delivery: 0.12
+    marketing_pct_revenue: 0.08      # paid ads and visibility on aggregator apps
+
+  C_optimise_outlet1:
+    label: "C. Optimise Outlet 1 (menu re-engineering)"
+    capex: 650000                    # menu redesign, kitchen workflow changes, POS analytics
+    security_deposit: 0
+    pre_opening_cost: 150000         # staff training on new menu and upselling
+    # Revenue and margin effects are NOT assumed here: they are derived from the
+    # menu-engineering analysis (src/menu_engineering.py) and passed into the model.
+    implementation_months: 2         # months before full effect
+    upsell_training_aov_uplift: 0.02 # extra AOV from server upselling of high-margin items
+
+# Menu-engineering actions used to derive Option C's impact
+menu_actions:
+  plowhorse_price_increase: 0.07     # popular, low-margin items: raise price
+  price_elasticity: -0.9             # % change in quantity per 1% price change
+  puzzle_promotion_volume_uplift: 0.20   # high-margin, unpopular items: better menu placement
+  dog_removal_recapture: 0.60        # share of removed-item demand that moves to other items
+
+# ---------- Monte Carlo risk analysis ----------
+monte_carlo:
+  n_simulations: 10000
+  # Each input is drawn from a triangular distribution: (low, mode, high) as multipliers on the base case.
+  demand_multiplier:        [0.70, 1.00, 1.15]
+  aov_multiplier:           [0.92, 1.00, 1.06]
+  food_cost_multiplier:     [0.95, 1.00, 1.12]
+  capex_overrun_multiplier: [0.95, 1.00, 1.30]
+  ramp_months_multiplier:   [0.80, 1.00, 1.60]
+  commission_multiplier:    [0.90, 1.00, 1.15]
+  menu_effect_multiplier:   [0.40, 1.00, 1.20]   # how much of the menu-engineering gain is realised
+
+# ---------- Decision scorecard ----------
+# Quantitative criteria are scored from model outputs. The two qualitative ones
+# are judgement calls (1 = poor, 5 = strong); the reasons are written next to each.
+scorecard:
+  weights:
+    expected_npv: 0.30
+    downside_risk: 0.20        # probability NPV < 0
+    capital_required: 0.15
+    payback: 0.15
+    strategic_growth: 0.10
+    execution_simplicity: 0.10
+  qualitative:
+    A_second_dine_in:
+      strategic_growth: 5        # builds the brand physically; proves the format can be replicated
+      execution_simplicity: 2    # new site, new team, management attention split across two outlets
+    B_cloud_kitchen:
+      strategic_growth: 3        # tests a new area cheaply, but depends on aggregator algorithms
+      execution_simplicity: 4    # small team, same menu; no front-of-house
+    C_optimise_outlet1:
+      strategic_growth: 2        # makes the core stronger but does not grow the footprint
+      execution_simplicity: 5    # no new site; changes within the existing team
